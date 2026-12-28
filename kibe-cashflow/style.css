@@ -1,0 +1,922 @@
+﻿* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --bg: #04070d;
+  --surface: rgba(13, 21, 34, 0.72);
+  --surface-solid: #0d1522;
+  --surface-hover: #132035;
+  --border: rgba(56, 189, 248, 0.14);
+  --border-strong: rgba(56, 189, 248, 0.35);
+  --text: #f8fafc;
+  --muted: #8ca0b8;
+  --accent: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.28);
+  --income: #10b981;
+  --income-bg: rgba(16, 185, 129, 0.12);
+  --expense: #f43f5e;
+  --expense-bg: rgba(244, 63, 94, 0.12);
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(14, 165, 233, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 90% 100%, rgba(16, 185, 129, 0.10) 0%, transparent 40%);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 104px;
+}
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header & Navigasi Bulan */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.greeting {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.topbar h1 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  min-width: 100px;
+  text-align: center;
+}
+
+.nav-btn {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.2s ease;
+}
+
+.nav-btn:active { transform: scale(0.92); }
+.nav-btn:hover { border-color: var(--border-strong); }
+
+.top-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.icon-btn:active { transform: scale(0.94); }
+
+/* Kartu Saldo Utama (Hero Glass Card) */
+.balance-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(16, 36, 62, 0.9) 0%, rgba(9, 15, 26, 0.95) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 24px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow:
+    0 20px 45px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.balance-card::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 170px;
+  height: 170px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.balance-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.balance-amount {
+  font-size: 2.15rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.balance-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.split-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(4, 9, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 11px 12px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot.income {
+  background: var(--income);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.65);
+}
+
+.dot.expense {
+  background: var(--expense);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.65);
+}
+
+.split-item small {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.split-item strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Budget Bar */
+.budget-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.budget-head, .budget-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.link-btn {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: var(--accent);
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.progress-track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%);
+  border-radius: 99px;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+/* Dompet Pills */
+.wallet-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.wallet-pill {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 13px 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.wallet-pill small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.wallet-pill strong {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tabs Segmented Control */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(13, 21, 34, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 4px;
+}
+
+.tab {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab.active {
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+.panel { display: none; flex-direction: column; gap: 10px; }
+.panel.active { display: flex; }
+
+.search {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 15px;
+  color: var(--text);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+}
+
+/* Daftar Transaksi */
+.tx-list, .stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tx-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 13px 15px;
+  gap: 10px;
+  transition: transform 0.12s ease, border-color 0.2s ease;
+}
+
+.tx-item:hover {
+  border-color: var(--border-strong);
+}
+
+.tx-info { min-width: 0; flex: 1; }
+
+.tx-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.tx-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tx-amount {
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.tx-amount.income {
+  color: var(--income);
+  background: var(--income-bg);
+}
+
+.tx-amount.expense {
+  color: var(--expense);
+  background: var(--expense-bg);
+}
+
+.del-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.del-btn:hover {
+  color: var(--expense);
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+  padding: 32px 12px;
+  background: rgba(13, 21, 34, 0.4);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+}
+
+/* Tombol Tambah Melayang (FAB) */
+.fab {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  border: 1px solid rgba(186, 230, 253, 0.45);
+  background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+  color: #031321;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: 0 14px 34px var(--accent-glow);
+  cursor: pointer;
+  z-index: 20;
+  transition: transform 0.15s ease;
+}
+
+.fab:active { transform: scale(0.92); }
+
+/* Bottom Sheet Modal */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 14, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+}
+
+.backdrop[hidden] { display: none; }
+
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface-solid);
+  border-top: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 26px 26px 0 0;
+  padding: 12px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.sheet-handle {
+  width: 42px;
+  height: 4px;
+  background: #2b3f5c;
+  border-radius: 99px;
+  margin: 0 auto 2px;
+}
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sheet-head h2 { font-size: 1.08rem; font-weight: 700; }
+
+.close-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: var(--muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+form { display: flex; flex-direction: column; gap: 11px; }
+label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+input[type="number"],
+input[type="text"],
+select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+}
+
+input[type="number"]:focus,
+input[type="text"]:focus,
+select:focus {
+  border-color: var(--accent);
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.type-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.type-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 12px;
+  padding: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.type-btn.active[data-type="expense"] {
+  background: var(--expense-bg);
+  border-color: var(--expense);
+  color: var(--expense);
+}
+
+.type-btn.active[data-type="income"] {
+  background: var(--income-bg);
+  border-color: var(--income);
+  color: var(--income);
+}
+
+.btn-submit {
+  margin-top: 6px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+  color: #031321;
+  border: none;
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px var(--accent-glow);
+}
+
+.btn-submit:active { transform: scale(0.98); }
+/* Balance Head & Privacy Toggle */
+.balance-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.privacy-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: var(--text);
+  width: 32px;
+  height: 32px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+/* Goal Card */
+.goal-card {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.goal-head small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.goal-head strong {
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn-sm {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.goal-fill {
+  background: linear-gradient(90deg, #10b981 0%, #34d399 100%) !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.45) !important;
+}
+
+/* Quick Preset Chips */
+.preset-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.preset-chips::-webkit-scrollbar { display: none; }
+
+.p-chip {
+  flex-shrink: 0;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #bae6fd;
+  border-radius: 99px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.p-chip:active { transform: scale(0.94); }
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(13, 25, 42, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #f8fafc;
+  padding: 10px 18px;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  z-index: 100;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+/* Light Mode */
+body.light {
+  --bg: #f1f5f9;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-solid: #ffffff;
+  --surface-hover: #e2e8f0;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(2, 132, 199, 0.35);
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #0284c7;
+  background-image: none;
+}
+
+body.light .balance-card {
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+  color: #f8fafc;
+}
+
+body.light .balance-card .balance-label,
+body.light .balance-card .budget-head,
+body.light .balance-card .budget-meta,
+body.light .balance-card .split-item small {
+  color: #cbd5e1;
+}
+
+body.light .tabs { background: #e2e8f0; }
+body.light .tab.active { background: #ffffff; color: #0f172a; }
+body.light .search, body.light input, body.light select { background: #ffffff; color: #0f172a; }
+body.light .p-chip { color: #0369a1; background: rgba(2, 132, 199, 0.1); }
+
+/* Banner Pengingat */
+.reminder-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Safe to Spend & Compare */
+.month-compare {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #bae6fd;
+  margin-top: -8px;
+}
+
+.safe-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 10px;
+  padding: 6px 10px;
+  text-align: center;
+  margin-top: 2px;
+}
+
+/* Tabs 4 kolom */
+.tabs-4 { grid-template-columns: repeat(4, 1fr); }
+.tabs-4 .tab { padding: 9px 4px; font-size: 0.78rem; }
+
+/* Type Toggle 3 kolom */
+.type-3 { grid-template-columns: repeat(3, 1fr); }
+.type-btn.active[data-type="transfer"] {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tx-amount.transfer {
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.panel-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn-mini {
+  background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+  color: #031321;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tx-clickable { cursor: pointer; }
+
+.badge-paid {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--income);
+  background: var(--income-bg);
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+
+/* Mode Cetak / PDF */
+@media print {
+  body { background: #fff !important; color: #000 !important; padding: 0; }
+  .top-actions, .fab, .tabs, .search, .reminder-banner, .del-btn, .link-btn, .icon-btn-sm, .panel-actions, .privacy-btn { display: none !important; }
+  .panel { display: flex !important; }
+  .balance-card, .wallet-pill, .goal-card, .tx-item, .stat-card {
+    background: #fff !important; color: #000 !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important;
+  }
+}
+/* Scroll horizontal rapi untuk tombol header di layar HP */
+.top-actions {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  max-width: 58%;
+  scrollbar-width: none;
+}
+.top-actions::-webkit-scrollbar { display: none; }
+.top-actions .icon-btn { flex-shrink: 0; padding: 6px 8px; }
+
+/* PIN Lock Screen */
+.pin-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.pin-overlay[hidden] { display: none; }
+.pin-box {
+  width: 100%;
+  max-width: 320px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+.pin-box p { font-size: 0.8rem; color: var(--muted); }
+#pinInput {
+  text-align: center;
+  font-size: 1.6rem;
+  letter-spacing: 0.5em;
+  font-weight: 800;
+}
+
+/* Toast dengan Undo */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toast-undo {
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Multi-Target Tabungan */
+.goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+.goal-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.goal-item:first-child { border-top: none; padding-top: 0; }
+
+/* Grafik Tren 6 Bulan */
+.trend-chart {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  align-items: end;
+  height: 118px;
+  padding-top: 10px;
+}
+.trend-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.trend-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 86px;
+  width: 100%;
+  justify-content: center;
+}
+.t-bar {
+  width: 9px;
+  border-radius: 4px 4px 0 0;
+  min-height: 3px;
+  transition: height 0.3s ease;
+}
+.t-bar.income { background: var(--income); }
+.t-bar.expense { background: var(--expense); }
+.trend-label { font-size: 0.68rem; color: var(--muted); }

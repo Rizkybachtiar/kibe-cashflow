@@ -1,0 +1,240 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070a0f" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Kibe Cashflow</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Layar Kunci PIN 4 Digit -->
+  <div id="pinOverlay" class="pin-overlay" hidden>
+    <div class="pin-box">
+      <h2>Masukkan PIN</h2>
+      <p>Kibe Cashflow terkunci</p>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" />
+      <button id="btnUnlock" class="btn-submit">Buka Aplikasi</button>
+    </div>
+  </div>
+
+  <!-- Toast dengan Tombol Undo -->
+  <div id="toast" class="toast" hidden>
+    <span id="toastText"></span>
+    <button id="btnUndo" class="toast-undo" hidden>Batal</button>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <span class="greeting">Keuangan Bulanan</span>
+        <div class="month-nav">
+          <button id="btnPrevMonth" class="nav-btn" aria-label="Bulan sebelumnya">‹</button>
+          <h1 id="currentMonthLabel">Des 2026</h1>
+          <button id="btnNextMonth" class="nav-btn" aria-label="Bulan berikutnya">›</button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnPinToggle" class="icon-btn" title="Atur PIN 4 Digit">🔒</button>
+        <button id="btnTheme" class="icon-btn" title="Ganti Tema">☀</button>
+        <button id="btnShareWA" class="icon-btn" title="Salin Rekap WhatsApp">WA</button>
+        <button id="btnPrint" class="icon-btn" title="Cetak / Simpan PDF">PDF</button>
+        <button id="btnExport" class="icon-btn" title="Export CSV">CSV</button>
+        <button id="btnBackup" class="icon-btn" title="Backup JSON">JSON</button>
+        <button id="btnRestoreTrigger" class="icon-btn" title="Restore JSON">↑</button>
+        <button id="btnArchive" class="icon-btn" title="Arsipkan >1 Tahun">Arsip</button>
+        <input type="file" id="restoreInput" accept=".json" hidden />
+      </div>
+    </header>
+
+    <!-- Banner Pengingat Harian -->
+    <div id="reminderBanner" class="reminder-banner" hidden>
+      <span>Hari ini belum ada catatan transaksi.</span>
+      <button id="btnReminderAdd" class="link-btn">Catat sekarang</button>
+    </div>
+
+    <!-- Kartu Saldo Utama -->
+    <section class="balance-card">
+      <div class="balance-head">
+        <span class="balance-label">Sisa Saldo Bulan Ini</span>
+        <button id="btnTogglePrivacy" class="privacy-btn" title="Sembunyikan / Tampilkan Saldo">👁</button>
+      </div>
+      <div class="balance-amount" id="totalBalance">Rp0</div>
+      <div id="monthCompare" class="month-compare"></div>
+
+      <div class="balance-split">
+        <div class="split-item">
+          <span class="dot income"></span>
+          <div>
+            <small>Pemasukan</small>
+            <strong id="totalIncome">Rp0</strong>
+          </div>
+        </div>
+        <div class="split-item">
+          <span class="dot expense"></span>
+          <div>
+            <small>Pengeluaran</small>
+            <strong id="totalExpense">Rp0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budget Bar + Safe-to-Spend -->
+      <div class="budget-wrap">
+        <div class="budget-head">
+          <span>Batas Budget</span>
+          <button id="btnEditBudget" class="link-btn">Atur</button>
+        </div>
+        <div class="progress-track">
+          <div id="budgetBar" class="progress-fill"></div>
+        </div>
+        <div class="budget-meta">
+          <span id="budgetPercent">0% terpakai</span>
+          <span id="budgetTarget">Target: Rp2.000.000</span>
+        </div>
+        <div id="safeToSpend" class="safe-badge">Aman hari ini: Rp0/hari</div>
+      </div>
+    </section>
+
+    <!-- Ringkasan Dompet -->
+    <section class="wallet-row">
+      <div class="wallet-pill">
+        <small>Tunai</small>
+        <strong id="walletCash">Rp0</strong>
+      </div>
+      <div class="wallet-pill">
+        <small>Rekening / QRIS</small>
+        <strong id="walletBank">Rp0</strong>
+      </div>
+    </section>
+
+    <!-- Multi-Target Tabungan -->
+    <section class="goal-card">
+      <div class="goal-head">
+        <small style="font-weight:700;color:var(--accent);">Target Tabungan</small>
+        <button id="btnNewGoal" class="link-btn">+ Target Baru</button>
+      </div>
+      <div id="goalsList" class="goals-list"></div>
+    </section>
+
+    <!-- Tab Switch (4 Tab) -->
+    <nav class="tabs tabs-4">
+      <button class="tab active" data-tab="list">Riwayat</button>
+      <button class="tab" data-tab="stats">Analitik</button>
+      <button class="tab" data-tab="bills">Rutin</button>
+      <button class="tab" data-tab="debts">Hutang</button>
+    </nav>
+
+    <!-- Panel Riwayat -->
+    <section id="tab-list" class="panel active">
+      <input type="search" id="searchInput" class="search" placeholder="Cari catatan, kategori, atau transfer..." />
+      <div id="txList" class="tx-list"></div>
+    </section>
+
+    <!-- Panel Analitik & Tren 6 Bulan -->
+    <section id="tab-stats" class="panel">
+      <div class="stat-card">
+        <div class="stat-top"><strong>Tren 6 Bulan Terakhir</strong><small style="color:var(--muted);">Hijau: Masuk • Merah: Keluar</small></div>
+        <div id="trendChart" class="trend-chart"></div>
+      </div>
+      <div id="categoryStats" class="stats-list"></div>
+    </section>
+
+    <!-- Panel Tagihan Rutin -->
+    <section id="tab-bills" class="panel">
+      <div class="panel-actions">
+        <button id="btnAddRecurring" class="icon-btn">+ Tambah Tagihan</button>
+        <button id="btnApplyRecurring" class="btn-mini">Catat Semua Bulan Ini</button>
+      </div>
+      <div id="recurringList" class="tx-list"></div>
+    </section>
+
+    <!-- Panel Split Bill / Hutang-Piutang -->
+    <section id="tab-debts" class="panel">
+      <div class="panel-actions">
+        <button id="btnAddDebt" class="btn-mini">+ Catat Hutang / Piutang</button>
+      </div>
+      <div id="debtList" class="tx-list"></div>
+    </section>
+  </div>
+
+  <!-- Tombol Tambah Melayang -->
+  <button id="fabAdd" class="fab" aria-label="Tambah transaksi">+</button>
+
+  <!-- Modal / Bottom Sheet Input & Edit Transaksi -->
+  <div id="sheetBackdrop" class="backdrop" hidden>
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 id="sheetTitle">Catat Transaksi</h2>
+        <button id="btnCloseSheet" class="close-btn">✕</button>
+      </div>
+
+      <div class="preset-chips">
+        <button type="button" class="p-chip" data-type="expense" data-amount="20000" data-cat="Makan" data-wallet="bank" data-note="Makan siang">Makan 20rb</button>
+        <button type="button" class="p-chip" data-type="expense" data-amount="10000" data-cat="Makan" data-wallet="bank" data-note="Kopi / Jajan">Kopi 10rb</button>
+        <button type="button" class="p-chip" data-type="expense" data-amount="25000" data-cat="Transport" data-wallet="cash" data-note="Bensin">Bensin 25rb</button>
+        <button type="button" class="p-chip" data-type="expense" data-amount="100000" data-cat="Kuota" data-wallet="bank" data-note="XL HOME / Kuota">Internet 100rb</button>
+      </div>
+
+      <form id="txForm">
+        <div class="type-toggle type-3">
+          <button type="button" class="type-btn active" data-type="expense">Keluar</button>
+          <button type="button" class="type-btn" data-type="income">Masuk</button>
+          <button type="button" class="type-btn" data-type="transfer">Transfer</button>
+        </div>
+
+        <label>Nominal (Rp)</label>
+        <input type="text" id="txAmount" inputmode="numeric" placeholder="25.000" autocomplete="off" required />
+
+        <div class="row-2" id="standardFields">
+          <div>
+            <label>Kategori</label>
+            <select id="txCategory">
+              <option value="Makan">Makan</option>
+              <option value="Transport">Transport</option>
+              <option value="Kuota">Kuota / Internet</option>
+              <option value="Kuliah">Kuliah</option>
+              <option value="Hiburan">Hiburan</option>
+              <option value="Gaji">Gaji</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label>Dompet</label>
+            <select id="txWallet">
+              <option value="bank">Rekening / QRIS</option>
+              <option value="cash">Tunai</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2" id="transferFields" hidden>
+          <div>
+            <label>Dari Dompet</label>
+            <select id="txFromWallet">
+              <option value="bank">Rekening / QRIS</option>
+              <option value="cash">Tunai</option>
+            </select>
+          </div>
+          <div>
+            <label>Ke Dompet</label>
+            <select id="txToWallet">
+              <option value="cash">Tunai</option>
+              <option value="bank">Rekening / QRIS</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Catatan Singkat</label>
+        <input type="text" id="txNote" placeholder="Contoh: Makan siang, tarik tunai..." />
+
+        <button type="submit" id="btnSubmitTx" class="btn-submit">Simpan Transaksi</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
