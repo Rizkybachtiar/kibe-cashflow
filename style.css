@@ -920,3 +920,5 @@ body.light .p-chip { color: #0369a1; background: rgba(2, 132, 199, 0.1); }
 .t-bar.income { background: var(--income); }
 .t-bar.expense { background: var(--expense); }
 .trend-label { font-size: 0.68rem; color: var(--muted); }
+
+.toast[hidden] { display: none !important; }
