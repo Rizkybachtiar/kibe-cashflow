@@ -922,3 +922,5 @@ body.light .p-chip { color: #0369a1; background: rgba(2, 132, 199, 0.1); }
 .trend-label { font-size: 0.68rem; color: var(--muted); }
 
 .toast[hidden] { display: none !important; }
+
+.toast[hidden] { display: none !important; opacity: 0 !important; pointer-events: none !important; }
